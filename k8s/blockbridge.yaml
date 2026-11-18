@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: blockbridge-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blockbridge
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: blockbridge
+  template:
+    metadata:
+      labels:
+        app: blockbridge
+    spec:
+      containers:
+        - name: blockbridge
+          image: blockbridge:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_PATH
+              value: /data/blockbridge.db
+          volumeMounts:
+            - name: storage
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: blockbridge-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blockbridge
+spec:
+  selector:
+    app: blockbridge
+  ports:
+    - port: 80
+      targetPort: 8000
+  type: ClusterIP
