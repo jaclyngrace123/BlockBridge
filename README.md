@@ -50,22 +50,7 @@ The application follows a simple frontend-backend-database architecture.
 ### Architecture Overview
 
 
-```mermaid
-flowchart TD
-    U[Team Members] --> B[Web Browser]
-
-    subgraph K8s[Kubernetes Deployment]
-        S[ClusterIP Service] --> P[BlockBridge Pod]
-        P --> C[Container: FastAPI + HTML/CSS/JavaScript]
-        C --> DB[(SQLite Database)]
-        PVC[Persistent Volume Claim: 1 GiB] --> V[Mounted Storage: /data]
-        V --- DB
-    end
-
-    B <-->|HTTP requests and responses| S
-    D[Docker Image: blockbridge:local] -. used by .-> C
-
-```
+![BlockBridge architecture](architecture%20overview.png)
 
 
 ## 5. Running the Application Locally
