@@ -183,7 +183,7 @@ Known limitations include:
 - User authentication is not implemented.
 - Role-based access control is not implemented.
 - HTTPS and production access controls require additional configuration.
-- The current Kubernetes configuration uses a single application replica.
+- The local Kubernetes test configuration uses a single BlockBridge application replica.
 - SQLite is suitable for this small demonstration but may become a limitation under concurrent workloads.
 - Managed event-driven messaging and production-scale infrastructure require further development.
 
