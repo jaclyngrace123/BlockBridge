@@ -33,19 +33,22 @@ BlockBridge addresses this problem by providing a shared platform for recording 
 | Database | SQLite |
 | API | REST API |
 | Containerization | Docker |
-| Container orchestration | Kubernetes |
-| Cloud configuration | Google Cloud deployment configuration |
+| Container orchestration | Docker Compose for the live app; Kubernetes tested locally |
+| Cloud platform | Google Cloud Compute Engine VM |
+| Messaging test | Google Cloud Pub/Sub (standalone test; not integrated into the live app) |
 
 ## 4. System Architecture
 
-The application follows a simple frontend-backend-database architecture.
+The live BlockBridge application follows a frontend-backend-database architecture.
 
-1. Users interact with the BlockBridge web interface.
+1. Users interact with the BlockBridge web interface in a browser.
 2. The frontend sends HTTP requests to the FastAPI backend.
-3. The backend processes blocker and notification operations.
+3. FastAPI processes blocker and notification operations.
 4. SQLite stores blocker and notification records.
-5. Docker packages the application and its dependencies into a container.
-6. Kubernetes configuration defines the application deployment, service and persistent storage.
+5. Docker packages the application and its dependencies into a container, which runs on a Google Compute Engine VM using Docker Compose.
+6. A Docker named volume stores the database file separately from the container so the data persists across container restarts or rebuilds.
+
+We also tested Kubernetes locally to explore application deployment and persistent storage. This was separate from the live cloud deployment.
 
 ### Architecture Overview
 
@@ -125,6 +128,8 @@ The local Python database and Docker database are separate.
 
 ## 7. Kubernetes Deployment
 
+This was a local Kubernetes test, not the live cloud deployment. The live application runs on a Google Compute Engine VM using Docker Compose. We also tested Nginx separately in Kubernetes.
+
 The Kubernetes configuration is located at:
 
 `k8s/blockbridge.yaml`
@@ -155,13 +160,21 @@ This is historical deployment evidence, not a guarantee that the cluster is curr
 
 ## 8. Google Cloud Configuration
 
-The repository includes `compose.cloud.yaml`, which provides a Docker Compose override for mapping host port 80 to application port 8000.
+The live BlockBridge application is deployed on a Google Compute Engine VM using Docker Compose.
 
-This configuration supports a potential cloud VM deployment.
+The cloud deployment maps VM host port 80 to port 8000 inside the application container. FastAPI serves the application and its API.
 
-The configuration file alone does not establish that a Google Cloud VM or publicly accessible application has been deployed.
+The application uses SQLite, with its database stored on a Docker named volume. The live deployment uses a single VM and does not currently have a load balancer or multi-zone redundancy.
 
-## 9. Security and Limitations
+The repository includes `compose.cloud.yaml`, which configures the cloud port mapping.
+
+## 9. Standalone Pub/Sub Test
+
+We tested Google Cloud Pub/Sub separately from the live BlockBridge application. We published a sample `blocker.created` event to the `blockbridge-events` topic, pulled it through the `blockbridge-events-sub` subscription, and acknowledged it.
+
+This test demonstrated basic message publishing and receiving. Pub/Sub is not currently integrated into the live FastAPI application.
+
+## 10. Security and Limitations
 
 BlockBridge is currently an academic demonstration project.
 
@@ -176,7 +189,7 @@ Known limitations include:
 
 The application should not be exposed publicly without appropriate authentication, HTTPS and access controls.
 
-## 10. Project Status and Future Improvements
+## 11. Project Status and Future Improvements
 
 Potential future improvements include:
 
@@ -185,19 +198,19 @@ Potential future improvements include:
 - Priority levels for blockers.
 - Improved notification delivery.
 - Managed messaging or event-driven services.
-- Production cloud deployment.
+- Production-ready cloud deployment with stronger security, tested backups and improved availability.
 - Automated testing and CI/CD integration.
 - Cloud cost estimation and monitoring.
 - Improved scalability and high availability.
 
-## 11. Team Contributions
+## 12. Team Contributions
 
 | Team Member | Responsibilities |
 |---|---|
 | Jaclyn Christy | Frontend development, user interface improvements, form validation, quality assurance, documentation and presentation preparation |
 | Minha | Backend development, Docker integration, Kubernetes configuration and cloud infrastructure work |
 
-## 12. Project Log
+## 13. Project Log
 
 - **16 November 2026:** Initial application MVP created with blocker management, status tracking, SQLite persistence, notifications and Docker setup.
 - **18 November 2026:** Frontend whitespace validation improved and tested. Kubernetes deployment configuration and Google Cloud configuration reviewed.
